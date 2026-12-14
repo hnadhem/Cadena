@@ -1,7 +1,7 @@
 import type * as SQLite from 'expo-sqlite';
 import { LoadType, SetDescriptor, SetType } from '../constants/enums';
 import type { ExerciseConfig, ExerciseLog, SetLog, WorkoutSession } from '../types/schema';
-import { resolveLogicalDate } from '../utils/dateUtils';
+import { resolveLogicalDate, toIsoInstant } from '../utils/dateUtils';
 import { generateId } from '../utils/generateId';
 import { getDb } from './db';
 import {
@@ -98,7 +98,7 @@ export async function startSession(
   sessionId: string,
   instant: Date | string = new Date()
 ): Promise<LiveWorkoutSession> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: LiveWorkoutSession | null = null;
 
@@ -290,7 +290,7 @@ export async function addExerciseInSession(
   exerciseId: string,
   instant: Date | string = new Date()
 ): Promise<LiveWorkoutSession> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: LiveWorkoutSession | null = null;
 
@@ -348,7 +348,7 @@ export async function removeExerciseInSession(
   exerciseIdOrIndex: string | number,
   instant: Date | string = new Date()
 ): Promise<LiveWorkoutSession> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: LiveWorkoutSession | null = null;
 
@@ -428,7 +428,7 @@ export async function logSet(
   setData: WorkoutSetData,
   instant: Date | string = new Date()
 ): Promise<SetLog> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: SetLog | null = null;
 
@@ -479,7 +479,7 @@ export async function completeSession(
   sessionId: string,
   instant: Date | string = new Date()
 ): Promise<WorkoutSession> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: WorkoutSession | null = null;
 
@@ -507,7 +507,7 @@ export async function completeSessionFromSnapshot(
   session: WorkoutSession,
   instant: Date | string = new Date()
 ): Promise<WorkoutSession> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: WorkoutSession | null = null;
 
@@ -590,7 +590,7 @@ async function updateLiveState(
   instant: Date | string,
   updater: (current: SessionWithState) => WorkoutLiveState
 ): Promise<LiveWorkoutSession> {
-  const instantIso = toInstantIso(instant);
+  const instantIso = toIsoInstant(instant);
   const db = getDb();
   let result: LiveWorkoutSession | null = null;
 
@@ -1243,14 +1243,4 @@ function requireCompletedSession(result: WorkoutSession | null): WorkoutSession 
   }
 
   return result;
-}
-
-function toInstantIso(instant: Date | string): string {
-  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
-
-  if (Number.isNaN(date.getTime())) {
-    throw new Error('instant must be a valid Date or ISO string.');
-  }
-
-  return date.toISOString();
 }

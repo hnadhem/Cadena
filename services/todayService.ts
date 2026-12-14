@@ -20,6 +20,7 @@ import {
   addDaysToIsoDate,
   currentLogicalDate as getCurrentLogicalDate,
   resolveLogicalDate,
+  toDateInstant,
 } from '../utils/dateUtils';
 import type { Habit, HabitLog, HabitTarget, UserPreferences } from '../types/schema';
 import type {
@@ -285,7 +286,7 @@ export async function completeTodayHabit(
   const date = dayjs(selectedDate).startOf('day').format('YYYY-MM-DD');
 
   try {
-    const log = await completeBinary(habitId, date, toActionInstant(instant));
+    const log = await completeBinary(habitId, date, toDateInstant(instant));
     return { ok: true, log };
   } catch (error) {
     return {
@@ -326,7 +327,7 @@ export async function saveTodayHabitValue(
     const log = await submitMeasurableValue(
       habitId,
       date,
-      toActionInstant(instant),
+      toDateInstant(instant),
       value
     );
     return { ok: true, log };
@@ -364,7 +365,7 @@ export async function undoTodayHabitCompletion(
   }
 
   try {
-    await clearLog(log.habitId, log.date, toActionInstant(instant));
+    await clearLog(log.habitId, log.date, toDateInstant(instant));
   } catch (error) {
     return {
       ok: false,
@@ -677,16 +678,6 @@ function formatCardioTitle(type: string, subtype: string | null): string {
     .join(' ');
 
   return subtype ? `${primary} · ${subtype}` : primary;
-}
-
-function toActionInstant(instant: Date | string): Date {
-  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
-
-  if (Number.isNaN(date.getTime())) {
-    throw new Error('instant must be a valid Date or ISO string.');
-  }
-
-  return date;
 }
 
 function getErrorMessage(error: unknown, fallback: string): string {

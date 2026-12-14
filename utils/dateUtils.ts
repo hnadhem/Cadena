@@ -213,7 +213,7 @@ function getWallClockParts(instant: Date | string, timezoneName: string): WallCl
   };
 }
 
-function toDateInstant(instant: Date | string): Date {
+export function toDateInstant(instant: Date | string): Date {
   const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
 
   if (Number.isNaN(date.getTime())) {
@@ -221,6 +221,10 @@ function toDateInstant(instant: Date | string): Date {
   }
 
   return date;
+}
+
+export function toIsoInstant(instant: Date | string): string {
+  return toDateInstant(instant).toISOString();
 }
 
 function readNumericPart(parts: Partial<Record<string, string>>, key: string): number {

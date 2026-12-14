@@ -6,7 +6,7 @@ import {
   type TodayCheckInDraft,
   type TodayCheckInEntry,
 } from '../utils/todayCheckIn';
-import { addDaysToIsoDate } from '../utils/dateUtils';
+import { addDaysToIsoDate, toIsoInstant } from '../utils/dateUtils';
 import { generateId } from '../utils/generateId';
 import { getDb } from './db';
 import {
@@ -180,16 +180,6 @@ function validateDailyLogDate(date: string): string {
   }
 
   throw new Error('DailyLog date must be a valid YYYY-MM-DD date.');
-}
-
-function toIsoInstant(instant: Date | string): string {
-  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
-
-  if (Number.isNaN(date.getTime())) {
-    throw new Error('instant must be a valid Date or ISO string.');
-  }
-
-  return date.toISOString();
 }
 
 function requireSavedLog(log: DailyLog | null): DailyLog {

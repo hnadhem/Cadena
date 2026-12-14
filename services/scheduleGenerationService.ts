@@ -17,6 +17,7 @@ import {
   diffIsoDatesInDays,
   getIsoDateDayOfWeek,
   resolveLogicalDate,
+  toIsoInstant,
 } from '../utils/dateUtils';
 import { generateId } from '../utils/generateId';
 
@@ -267,14 +268,4 @@ async function insertGeneratedCardioSession(
 
 function isPositiveInteger(value: number | undefined): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0;
-}
-
-function toIsoInstant(instant: Date | string): string {
-  const date = instant instanceof Date ? new Date(instant.getTime()) : new Date(instant);
-
-  if (Number.isNaN(date.getTime())) {
-    throw new Error('instant must be a valid Date or ISO string.');
-  }
-
-  return date.toISOString();
 }
