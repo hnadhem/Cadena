@@ -283,6 +283,40 @@ describe('dailyLogService', () => {
     });
   });
 
+  it('keeps check-ins for different dates isolated', async () => {
+    await saveTodayCheckIn(
+      'user-id',
+      '2026-05-07',
+      { mood: 'okay', note: 'First date.', tags: [DailyTag.BUSY] },
+      '2026-05-07T12:00:00.000Z'
+    );
+    await saveTodayCheckIn(
+      'user-id',
+      '2026-05-08',
+      { mood: 'great', note: 'Second date.', tags: [DailyTag.SOCIAL_EVENT] },
+      '2026-05-08T12:00:00.000Z'
+    );
+    await saveTodayCheckIn(
+      'user-id',
+      '2026-05-07',
+      { mood: 'terrible', note: 'Updated first date.', tags: [DailyTag.SICK] },
+      '2026-05-08T13:00:00.000Z'
+    );
+
+    await expect(getTodayCheckIn('user-id', '2026-05-07')).resolves.toEqual({
+      date: '2026-05-07',
+      mood: 'terrible',
+      note: 'Updated first date.',
+      tags: [DailyTag.SICK],
+    });
+    await expect(getTodayCheckIn('user-id', '2026-05-08')).resolves.toEqual({
+      date: '2026-05-08',
+      mood: 'great',
+      note: 'Second date.',
+      tags: [DailyTag.SOCIAL_EVENT],
+    });
+  });
+
   it('persists an empty check-in as a DailyLog row', async () => {
     await expect(
       saveTodayCheckIn(

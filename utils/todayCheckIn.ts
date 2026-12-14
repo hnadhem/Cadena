@@ -16,14 +16,8 @@ export interface TodayCheckInEntry {
   tags?: DailyTag[];
 }
 
-export type TodayCheckInsByDate = Record<string, TodayCheckInEntry>;
-
 export type TodayCheckInValidationResult =
   | { ok: true }
-  | { ok: false; error: string };
-
-export type TodayCheckInSaveResult =
-  | { ok: true; checkInsByDate: TodayCheckInsByDate; entry: TodayCheckInEntry }
   | { ok: false; error: string };
 
 export const TODAY_CHECK_IN_MOODS = [
@@ -80,48 +74,6 @@ export function validateTodayCheckInDraft(
   }
 
   return { ok: true };
-}
-
-export function saveTodayCheckInByDate(
-  currentCheckIns: TodayCheckInsByDate,
-  date: string,
-  draft: TodayCheckInDraft
-): TodayCheckInSaveResult {
-  const validation = validateTodayCheckInDraft(draft);
-  if (!validation.ok) {
-    return validation;
-  }
-
-  const entry = normalizeTodayCheckInEntry(date, draft);
-
-  return {
-    ok: true,
-    entry,
-    checkInsByDate: {
-      ...currentCheckIns,
-      [date]: entry,
-    },
-  };
-}
-
-export function getTodayCheckInDraftForDate(
-  checkInsByDate: TodayCheckInsByDate,
-  date: string
-): TodayCheckInDraft {
-  const entry = checkInsByDate[date];
-
-  return {
-    mood: entry?.mood,
-    note: entry?.note ?? '',
-    tags: entry?.tags ?? [],
-  };
-}
-
-export function hasTodayCheckIn(
-  checkInsByDate: TodayCheckInsByDate,
-  date: string
-): boolean {
-  return checkInsByDate[date] !== undefined;
 }
 
 export function normalizeTodayCheckInEntry(
