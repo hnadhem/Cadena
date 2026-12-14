@@ -275,7 +275,7 @@ export async function completeTodayHabit(
 ): Promise<TodayHabitLogActionResult> {
   const habit = await getHabitById(habitId);
 
-  if (!habit || habit.isHidden || habit.archivedAt) {
+  if (!habit || !isVisibleHabit(habit)) {
     return {
       ok: false,
       reason: 'not_found',
@@ -283,7 +283,7 @@ export async function completeTodayHabit(
     };
   }
 
-  const date = dayjs(selectedDate).startOf('day').format('YYYY-MM-DD');
+  const date = normalizeSelectedDate(selectedDate);
 
   try {
     const log = await completeBinary(habitId, date, toDateInstant(instant));
@@ -313,7 +313,7 @@ export async function saveTodayHabitValue(
 
   const habit = await getHabitById(habitId);
 
-  if (!habit || habit.isHidden || habit.archivedAt) {
+  if (!habit || !isVisibleHabit(habit)) {
     return {
       ok: false,
       reason: 'not_found',
@@ -321,7 +321,7 @@ export async function saveTodayHabitValue(
     };
   }
 
-  const date = dayjs(selectedDate).startOf('day').format('YYYY-MM-DD');
+  const date = normalizeSelectedDate(selectedDate);
 
   try {
     const log = await submitMeasurableValue(
@@ -356,7 +356,7 @@ export async function undoTodayHabitCompletion(
 
   const habit = await getHabitById(log.habitId);
 
-  if (!habit || habit.isHidden || habit.archivedAt) {
+  if (!habit || !isVisibleHabit(habit)) {
     return {
       ok: false,
       reason: 'not_found',
@@ -404,14 +404,16 @@ function normalizeSelectedDate(selectedDate: dayjs.ConfigType): string {
   return dayjs(selectedDate).startOf('day').format('YYYY-MM-DD');
 }
 
+function isVisibleHabit(habit: Habit): boolean {
+  return !habit.isHidden && !habit.archivedAt;
+}
+
 async function loadPersistedHabitItems(
   userId: string,
   selectedDate: string,
   currentLogicalDate: string
 ): Promise<TodayHabitItem[]> {
-  const visibleHabits = (await listHabits(userId)).filter(
-    (habit) => !habit.isHidden && !habit.archivedAt
-  );
+  const visibleHabits = (await listHabits(userId)).filter(isVisibleHabit);
   const habitIds = visibleHabits.map((habit) => habit.id);
   const [targetsByHabitId, logsByHabitId] = await Promise.all([
     resolveTargets(habitIds, selectedDate),
