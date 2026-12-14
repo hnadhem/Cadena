@@ -7,6 +7,7 @@ import {
   type TodayCheckInEntry,
 } from '../utils/todayCheckIn';
 import { addDaysToIsoDate } from '../utils/dateUtils';
+import { generateId } from '../utils/generateId';
 import { getDb } from './db';
 import {
   DAILY_LOG_ROW_COLUMNS,
@@ -197,12 +198,4 @@ function requireSavedLog(log: DailyLog | null): DailyLog {
   }
 
   return log;
-}
-
-function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (placeholder) => {
-    const random = (Math.random() * 16) | 0;
-    const value = placeholder === 'x' ? random : (random & 0x3) | 0x8;
-    return value.toString(16);
-  });
 }

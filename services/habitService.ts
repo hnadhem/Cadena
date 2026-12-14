@@ -13,6 +13,7 @@ import {
 } from './mappers/habitTargetMapper';
 import type { Habit, HabitTarget } from '../types/schema';
 import { addDaysToIsoDate } from '../utils/dateUtils';
+import { generateId } from '../utils/generateId';
 
 type TransactionDb = Pick<
   SQLite.SQLiteDatabase,
@@ -402,12 +403,4 @@ function omitUndefined<T extends Record<string, unknown>>(value: T): Partial<T> 
   }
 
   return result;
-}
-
-function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (placeholder) => {
-    const random = (Math.random() * 16) | 0;
-    const value = placeholder === 'x' ? random : (random & 0x3) | 0x8;
-    return value.toString(16);
-  });
 }

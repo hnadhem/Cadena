@@ -2,6 +2,7 @@ import type * as SQLite from 'expo-sqlite';
 import { AppMode, EnabledModule, GoalType } from '../constants/enums';
 import type { User, UserPreferences } from '../types/schema';
 import { getDeviceTimezone } from '../utils/dateUtils';
+import { generateId } from '../utils/generateId';
 import { getDb } from './db';
 import {
   readBooleanInt,
@@ -315,13 +316,5 @@ function readRequiredEnumArrayJson<T extends string>(
     throw new Error(
       `Invalid ${table}.${column}: expected one of ${allowedValues.join(', ')}.`
     );
-  });
-}
-
-function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (placeholder) => {
-    const random = (Math.random() * 16) | 0;
-    const value = placeholder === 'x' ? random : (random & 0x3) | 0x8;
-    return value.toString(16);
   });
 }

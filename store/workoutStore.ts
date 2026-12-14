@@ -4,6 +4,7 @@ import {
   completeSessionFromSnapshot,
   type LiveWorkoutSession,
 } from '../services/workoutSessionService';
+import { generateId } from '../utils/generateId';
 
 interface RestTimer {
   active: boolean;
@@ -31,13 +32,6 @@ interface WorkoutState {
   startRestTimer: (totalSeconds: number) => void;
   tickRestTimer: () => void;
   skipRestTimer: () => void;
-}
-
-function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
 }
 
 const CLEARED: Pick<

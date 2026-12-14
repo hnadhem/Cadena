@@ -2,6 +2,7 @@ import type * as SQLite from 'expo-sqlite';
 import { LoadType, SetDescriptor, SetType } from '../constants/enums';
 import type { ExerciseConfig, ExerciseLog, SetLog, WorkoutSession } from '../types/schema';
 import { resolveLogicalDate } from '../utils/dateUtils';
+import { generateId } from '../utils/generateId';
 import { getDb } from './db';
 import {
   EXERCISE_LOG_ROW_COLUMNS,
@@ -1252,12 +1253,4 @@ function toInstantIso(instant: Date | string): string {
   }
 
   return date.toISOString();
-}
-
-function generateId(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
-    const random = (Math.random() * 16) | 0;
-    const value = char === 'x' ? random : (random & 0x3) | 0x8;
-    return value.toString(16);
-  });
 }
